@@ -16,6 +16,8 @@ const pages = [
   "pest-control-software-small-business/index.html",
   "commercial-pest-control-software/index.html",
   "pest-control-software-malaysia/index.html",
+  "privacy/index.html",
+  "terms/index.html",
 ];
 
 export default {

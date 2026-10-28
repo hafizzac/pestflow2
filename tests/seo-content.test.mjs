@@ -17,7 +17,9 @@ const routes = new Map([
   ["pest-control-software-small-business/index.html", "/pest-control-software-small-business/"],
   ["pest-control-technician-app/index.html", "/pest-control-technician-app/"],
   ["pricing/index.html", "/pricing/"],
+  ["privacy/index.html", "/privacy/"],
   ["product/index.html", "/product/"],
+  ["terms/index.html", "/terms/"],
   ["workflow/index.html", "/workflow/"],
 ]);
 
