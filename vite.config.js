@@ -11,6 +11,7 @@ const pages = [
   "about/index.html",
   "contact/index.html",
   "brand/index.html",
+  "pest-control-software/index.html",
   "pest-control-scheduling-software/index.html",
   "pest-control-technician-app/index.html",
   "pest-control-software-small-business/index.html",

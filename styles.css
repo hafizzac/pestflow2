@@ -304,3 +304,24 @@ html[data-theme="dark"] .hero { background: radial-gradient(circle at 50% 15%, r
 }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }.mobile-menu-track { transition: none; }.sticky-story::before { transform:scale(1.08); }.page-hero::after, .pricing-hero::after,.solution-hero::before { transform: none !important; }.brand-hero-field span { animation:none !important; transform:none; }.setup-preview { transform:none; }.capability-track { animation:none !important; transform:none; }.capability-group[aria-hidden="true"] { display:none; }.feral-columns span { transform: none; }.tool-visual::after { transform: rotate(.12turn); }.nav-wrap { transition: none; }.motion .reveal { opacity: 1; transform: none; transition: none; }.sticky-story { min-height: auto; padding: 100px 0; }.story-sticky { position: relative; top: auto; height: auto; }.workflow-scroller { display: none; }.workflow-mobile-list { display: grid; gap: 50px; } }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Category landing page (/pest-control-software/)
+   The primary global keyword page. Its H1 is longer than the other solution
+   pages, so it needs a wider text column and a slightly smaller clamp to avoid
+   a five-line stack of two-word lines on desktop.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.category-solution .solution-hero-grid { grid-template-columns: 1fr 1fr; }
+.category-solution .solution-hero h1 { font-size: clamp(38px, 3.4vw, 48px); max-width: 23ch; }
+.category-solution .solution-hero .lede { max-width: 52ch; }
+@media screen and (max-width: 900px) {
+  /* The grid collapses to one column on small screens; without resetting it here
+     the headline ends up in a 150px column and wraps one word per line. */
+  .category-solution .solution-hero-grid { grid-template-columns: 1fr; }
+  .category-solution .solution-hero-grid > div { min-width: 0; width: 100%; }
+  .category-solution .solution-hero h1 { font-size: 32px; max-width: none; line-height: 1.16; }
+  .category-solution .solution-hero .lede { max-width: 42ch; }
+}
+@media screen and (max-width: 480px) {
+  .category-solution .solution-hero h1 { font-size: 30px; line-height: 1.2; }
+}
