@@ -1,5 +1,6 @@
 import "./preferences.js";
 import "./controls.js";
+import "./market.js";
 
 const header = document.querySelector("[data-header]");
 const menuButton = document.querySelector("[data-menu-button]");
@@ -399,3 +400,11 @@ contactForm?.addEventListener("submit", (event) => {
   const message = encodeURIComponent(details);
   location.href = `https://wa.me/601114406030?text=${message}`;
 });
+
+const animatedHomeHero = document.querySelector(".home-hero");
+if (animatedHomeHero && "IntersectionObserver" in window) {
+  const heroObserver = new IntersectionObserver(([entry]) => {
+    animatedHomeHero.toggleAttribute("data-animation-paused", !entry.isIntersecting);
+  });
+  heroObserver.observe(animatedHomeHero);
+}

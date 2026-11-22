@@ -15,6 +15,18 @@ const translations = {
     "Cuba percuma": "Start free trial",
   },
   ms: {
+    "Pest control operations software for office and field teams.": "Perisian operasi kawalan makhluk perosak untuk pasukan pejabat dan lapangan.",
+    "Compare annual billing": "Bandingkan bil tahunan",
+    "Do prices include taxes?": "Adakah harga termasuk cukai?",
+    "Prices use your selected billing currency and load from PestFlow’s current plan settings. Applicable taxes are confirmed at checkout. Confirm regional availability before subscribing.": "Harga menggunakan mata wang pilihan anda daripada tetapan pelan semasa PestFlow. Cukai yang berkenaan disahkan semasa pembayaran. Sahkan ketersediaan mengikut negara sebelum melanggan.",
+    "Displayed plan prices exclude applicable taxes. Your billing details and checkout determine the final amount; Malaysia-specific tax treatment does not apply universally.": "Harga pelan yang dipaparkan tidak termasuk cukai berkenaan. Butiran bil dan halaman pembayaran menentukan jumlah akhir; layanan cukai Malaysia tidak terpakai untuk semua negara.",
+    "Loading current plan prices…": "Memuatkan harga pelan semasa…",
+    "Compare workflow fit as well as team size.": "Bandingkan kesesuaian aliran kerja dan saiz pasukan.",
+    "For international rollout, discuss your operating countries, currency, payment methods, regional invoice requirements and onboarding needs before subscribing.": "Untuk penggunaan antarabangsa, bincangkan negara operasi, mata wang, kaedah bayaran, keperluan invois tempatan dan persediaan pasukan sebelum melanggan.",
+    "Discuss your requirements": "Bincangkan keperluan anda",
+    "Malaysia-specific workflows": "Aliran kerja khusus Malaysia",
+    "Included": "Termasuk",
+    "Not included": "Tidak termasuk",
     "Pest control operations, one connected system":
       "Operasi pest control, satu sistem bersambung",
     "Pest control software that connects office and field.":
@@ -661,6 +673,8 @@ const getCanonicalSource = (text) => {
   return reverseTranslations.get(trimmed) || text;
 };
 
+const pageLocale = document.documentElement.dataset.pageLocale;
+
 const translateTextNodes = (locale) => {
   const dictionary = translations[locale] || {};
   const walker = document.createTreeWalker(
@@ -669,7 +683,7 @@ const translateTextNodes = (locale) => {
     {
       acceptNode(node) {
         if (!node.textContent.trim()) return NodeFilter.FILTER_REJECT;
-        if (node.parentElement?.closest("script, style"))
+        if (node.parentElement?.closest(pageLocale ? "script, style, main, .market-preferences" : "script, style, .market-preferences, [data-plan-price], [data-plan-cadence], [data-plan-savings], [data-plan-limits], [data-preview-price], [data-preview-limits], [data-pricing-status], [data-preview-status], [data-feature-comparison]"))
           return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       },
@@ -694,7 +708,7 @@ const translateTextNodes = (locale) => {
 
 const setLocale = (locale) => {
   const normalized = locale === "ms" ? "ms" : "en";
-  document.documentElement.lang = normalized === "ms" ? "ms-MY" : "en-MY";
+  document.documentElement.lang = (pageLocale || normalized) === "ms" ? "ms-MY" : "en";
   document.documentElement.dataset.locale = normalized;
   localStorage.setItem("pestflow-locale", normalized);
   window.dispatchEvent(

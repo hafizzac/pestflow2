@@ -22,7 +22,7 @@ test("pricing page loads current values rather than a captured snapshot", async 
   ]);
 
   assert.match(html, /data-live-pricing/);
-  assert.match(script, /PRICING_ENDPOINT/);
+  assert.match(script, /pricingEndpoint/);
   assert.doesNotMatch(script, /\/data\/pricing\.json/);
   assert.doesNotMatch(html, /captured snapshot|captured-date/i);
 });

@@ -10,7 +10,7 @@ import {
 test("uses the public Super Admin-backed production pricing endpoint", () => {
   assert.equal(
     PRICING_ENDPOINT,
-    "https://api.pestflow.my/api/v1/subscription/tiers?currency=MYR",
+    "https://api.pestflow.my/api/v1/subscription/tiers",
   );
 });
 

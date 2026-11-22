@@ -11,7 +11,6 @@ const solutionItems = [
       en: "MYR, EN/BM, SST and MyInvois workflows",
       ms: "MYR, EN/BM, SST dan aliran MyInvois",
     },
-    code: "MY",
   },
   {
     href: "/pest-control-software-small-business/",
@@ -20,7 +19,6 @@ const solutionItems = [
       en: "Customers, jobs, reports and billing for lean teams",
       ms: "Pelanggan, kerja, laporan dan bil untuk pasukan kecil",
     },
-    code: "SM",
   },
   {
     href: "/commercial-pest-control-software/",
@@ -29,7 +27,6 @@ const solutionItems = [
       en: "Contracts, sites, assets and recurring evidence",
       ms: "Kontrak, tapak, aset dan bukti berulang",
     },
-    code: "CO",
   },
   {
     href: "/pest-control-scheduling-software/",
@@ -38,7 +35,6 @@ const solutionItems = [
       en: "Recurring visits, assignment and route planning",
       ms: "Lawatan berulang, tugasan dan perancangan laluan",
     },
-    code: "SC",
   },
   {
     href: "/pest-control-technician-app/",
@@ -47,7 +43,6 @@ const solutionItems = [
       en: "Offline jobs, check-in, evidence and reports",
       ms: "Kerja offline, daftar masuk, bukti dan laporan",
     },
-    code: "FL",
   },
 ];
 
@@ -59,7 +54,6 @@ const productItems = [
       en: "Platform, modules and connected records",
       ms: "Platform, modul dan rekod yang bersambung",
     },
-    code: "01",
   },
   {
     href: "/workflow/",
@@ -68,7 +62,6 @@ const productItems = [
       en: "Follow a job from enquiry to invoice",
       ms: "Ikuti kerja daripada pertanyaan hingga invois",
     },
-    code: "02",
   },
   {
     href: "/compliance/",
@@ -77,7 +70,6 @@ const productItems = [
       en: "MyInvois, SST, GPS and visit evidence",
       ms: "MyInvois, SST, GPS dan bukti lawatan",
     },
-    code: "03",
   },
 ];
 
@@ -89,7 +81,6 @@ const companyItems = [
       en: "Why the platform exists and who builds it",
       ms: "Tujuan platform dan pasukan yang membinanya",
     },
-    code: "AB",
   },
   {
     href: "/contact/",
@@ -98,7 +89,6 @@ const companyItems = [
       en: "Discuss your operation, demo or migration",
       ms: "Bincang operasi, demo atau migrasi anda",
     },
-    code: "CT",
   },
   {
     href: "/brand/",
@@ -107,7 +97,6 @@ const companyItems = [
       en: "PestFlow identity, design and voice",
       ms: "Identiti, reka bentuk dan suara PestFlow",
     },
-    code: "BR",
   },
 ];
 
@@ -118,20 +107,34 @@ const createNavigationLinks = (items, locale, className) =>
   items
     .map(
       (item) => `
-        <a href="${item.href}" class="${className}"${location.pathname === item.href ? ' aria-current="page"' : ""}>
-          <span class="solution-code" aria-hidden="true">${item.code}</span>
+        <a href="${item.href}" class="${className}"${location.pathname.replace(/\/?$/, "/") === item.href ? ' aria-current="page"' : ""}>
           <span><strong>${item.label[locale]}</strong><small>${item.description[locale]}</small></span>
           <i aria-hidden="true">→</i>
         </a>`,
     )
     .join("");
 
-const createSolutionLinks = (locale, mobile = false) =>
-  createNavigationLinks(
-    solutionItems,
-    locale,
-    mobile ? "mobile-solution-link" : "solution-menu-link",
-  );
+const solutionGroups = [
+  { label: { en: "By business", ms: "Jenis perniagaan" }, items: solutionItems.slice(0, 3) },
+  { label: { en: "By workflow", ms: "Aliran kerja" }, items: solutionItems.slice(3) },
+];
+
+const createSolutionGroups = (locale, className) =>
+  solutionGroups.map(({ label, items }) => `
+    <div class="solution-group">
+      <p class="solution-group-label">${label[locale]}</p>
+      ${createNavigationLinks(items, locale, className)}
+    </div>
+  `).join("");
+
+const createSolutionsPanel = (locale) => `
+  <div class="solutions-menu-grid" data-solutions-links>
+    ${createSolutionGroups(locale, "solution-menu-link")}
+  </div>
+  <div class="solutions-panel-footer">
+    <a href="/product/">${productItems[0].label[locale]} <span aria-hidden="true">→</span></a>
+  </div>
+`;
 
 const createDesktopSolutions = () => {
   if (!navLinks || navLinks.querySelector("[data-solutions-menu]")) return;
@@ -143,11 +146,7 @@ const createDesktopSolutions = () => {
       <span data-solutions-label>Solutions</span><i aria-hidden="true">⌄</i>
     </button>
     <div class="solutions-panel" id="solutions-panel" hidden>
-      <div class="solutions-panel-head">
-        <div><small>PESTFLOW SOLUTIONS</small><strong>Start with the work you need to improve.</strong></div>
-        <a href="/product/">All product modules →</a>
-      </div>
-      <div class="solutions-menu-grid" data-solutions-links>${createSolutionLinks(getLocale())}</div>
+      ${createSolutionsPanel(getLocale())}
     </div>
   `;
   const workflowLink = navLinks.querySelector('a[href="/workflow/"]');
@@ -158,10 +157,6 @@ const createMobileNavigation = (locale) => `
   <div class="mobile-menu-viewport">
     <div class="mobile-menu-track" data-mobile-menu-track>
       <div class="mobile-menu-panel mobile-menu-main" data-mobile-menu-main aria-hidden="false">
-        <div class="mobile-menu-heading">
-          <small>${locale === "ms" ? "TEROKAI PESTFLOW" : "EXPLORE PESTFLOW"}</small>
-          <strong>${locale === "ms" ? "Pilih tempat untuk bermula." : "Choose where to start."}</strong>
-        </div>
         <button class="mobile-menu-row mobile-menu-parent" id="mobile-trigger-product" type="button" aria-expanded="false" aria-controls="mobile-panel-product" data-mobile-menu-open="product">
           <span><strong>${locale === "ms" ? "Produk" : "Product"}</strong><small>${locale === "ms" ? "Platform, aliran kerja dan pematuhan" : "Platform, workflow and compliance"}</small></span><i aria-hidden="true">→</i>
         </button>
@@ -173,23 +168,23 @@ const createMobileNavigation = (locale) => `
         <button class="mobile-menu-row mobile-menu-parent" id="mobile-trigger-company" type="button" aria-expanded="false" aria-controls="mobile-panel-company" data-mobile-menu-open="company">
           <span><strong>${locale === "ms" ? "Syarikat" : "Company"}</strong><small>${locale === "ms" ? "Tentang, hubungi dan jenama" : "About, contact and brand"}</small></span><i aria-hidden="true">→</i>
         </button>
-        <a class="mobile-menu-row mobile-menu-login" href="https://app.pestflow.my/"><span><strong>${locale === "ms" ? "Log masuk" : "Log in"}</strong><small>app.pestflow.my</small></span><i aria-hidden="true">↗</i></a>
+        <a class="mobile-menu-row mobile-menu-login" href="https://app.pestflow.my/"><span><strong>${locale === "ms" ? "Log masuk" : "Log in"}</strong></span><i class="login-icon" aria-hidden="true"></i></a>
         <div data-mobile-preferences></div>
       </div>
       <div class="mobile-menu-submenu-stack">
         <section class="mobile-menu-panel mobile-menu-submenu" id="mobile-panel-product" data-mobile-submenu="product" aria-labelledby="mobile-trigger-product" aria-hidden="true" hidden inert>
-          <button class="mobile-menu-back" type="button" aria-label="Back to main menu" data-mobile-menu-back><i aria-hidden="true">←</i><span>${locale === "ms" ? "Kembali" : "Back"}</span></button>
-          <div class="mobile-menu-heading"><small>PESTFLOW</small><strong>${locale === "ms" ? "Produk" : "Product"}</strong></div>
+          <button class="mobile-menu-back" type="button" aria-label="${locale === "ms" ? "Kembali ke menu utama" : "Back to main menu"}" data-mobile-menu-back><i aria-hidden="true">←</i><span>${locale === "ms" ? "Kembali" : "Back"}</span></button>
+          <div class="mobile-menu-heading"><strong>${locale === "ms" ? "Produk" : "Product"}</strong></div>
           <div class="mobile-submenu-list" data-mobile-product-links>${createNavigationLinks(productItems, locale, "mobile-solution-link")}</div>
         </section>
         <section class="mobile-menu-panel mobile-menu-submenu" id="mobile-panel-solutions" data-mobile-submenu="solutions" aria-labelledby="mobile-trigger-solutions" aria-hidden="true" hidden inert>
-          <button class="mobile-menu-back" type="button" aria-label="Back to main menu" data-mobile-menu-back><i aria-hidden="true">←</i><span>${locale === "ms" ? "Kembali" : "Back"}</span></button>
-          <div class="mobile-menu-heading"><small>PESTFLOW</small><strong>${locale === "ms" ? "Solusi" : "Solutions"}</strong></div>
-          <div class="mobile-submenu-list" data-mobile-solution-links>${createSolutionLinks(locale, true)}</div>
+          <button class="mobile-menu-back" type="button" aria-label="${locale === "ms" ? "Kembali ke menu utama" : "Back to main menu"}" data-mobile-menu-back><i aria-hidden="true">←</i><span>${locale === "ms" ? "Kembali" : "Back"}</span></button>
+          <div class="mobile-menu-heading"><strong>${locale === "ms" ? "Solusi" : "Solutions"}</strong></div>
+          <div class="mobile-submenu-list" data-mobile-solution-links>${createSolutionGroups(locale, "mobile-solution-link")}</div>
         </section>
         <section class="mobile-menu-panel mobile-menu-submenu" id="mobile-panel-company" data-mobile-submenu="company" aria-labelledby="mobile-trigger-company" aria-hidden="true" hidden inert>
-          <button class="mobile-menu-back" type="button" aria-label="Back to main menu" data-mobile-menu-back><i aria-hidden="true">←</i><span>${locale === "ms" ? "Kembali" : "Back"}</span></button>
-          <div class="mobile-menu-heading"><small>PESTFLOW</small><strong>${locale === "ms" ? "Syarikat" : "Company"}</strong></div>
+          <button class="mobile-menu-back" type="button" aria-label="${locale === "ms" ? "Kembali ke menu utama" : "Back to main menu"}" data-mobile-menu-back><i aria-hidden="true">←</i><span>${locale === "ms" ? "Kembali" : "Back"}</span></button>
+          <div class="mobile-menu-heading"><strong>${locale === "ms" ? "Syarikat" : "Company"}</strong></div>
           <div class="mobile-submenu-list" data-mobile-company-links>${createNavigationLinks(companyItems, locale, "mobile-solution-link")}</div>
         </section>
       </div>
@@ -249,44 +244,18 @@ document.querySelectorAll("[data-language-toggle]").forEach((button) => {
 const solutionsWrapper = document.querySelector("[data-solutions-menu]");
 const solutionsTrigger = solutionsWrapper?.querySelector(".solutions-trigger");
 const solutionsPanel = solutionsWrapper?.querySelector(".solutions-panel");
-if (solutionsPanel instanceof HTMLElement) document.body.append(solutionsPanel);
-let closeTimer;
-
 const setSolutionsOpen = (open) => {
-  if (
-    !(solutionsTrigger instanceof HTMLElement) ||
-    !(solutionsPanel instanceof HTMLElement)
-  )
-    return;
-  clearTimeout(closeTimer);
+  if (!solutionsTrigger || !(solutionsPanel instanceof HTMLElement)) return;
   solutionsTrigger.setAttribute("aria-expanded", String(open));
   solutionsPanel.hidden = !open;
-  solutionsWrapper?.classList.toggle("is-open", open);
 };
 
 solutionsTrigger?.addEventListener("click", () =>
   setSolutionsOpen(solutionsTrigger.getAttribute("aria-expanded") !== "true"),
 );
-solutionsWrapper?.addEventListener("pointerenter", () =>
-  setSolutionsOpen(true),
-);
-solutionsWrapper?.addEventListener("pointerleave", () => {
-  closeTimer = setTimeout(() => setSolutionsOpen(false), 180);
-});
-solutionsPanel?.addEventListener("pointerenter", () => setSolutionsOpen(true));
-solutionsPanel?.addEventListener("pointerleave", () => {
-  closeTimer = setTimeout(() => setSolutionsOpen(false), 140);
-});
-solutionsPanel?.addEventListener("focusin", () => setSolutionsOpen(true));
 solutionsWrapper?.addEventListener("focusout", (event) => {
-  if (!(event instanceof FocusEvent)) return;
-  if (
-    !(event.relatedTarget instanceof Node) ||
-    (!solutionsWrapper.contains(event.relatedTarget) &&
-      !solutionsPanel?.contains(event.relatedTarget))
-  ) {
-    closeTimer = setTimeout(() => setSolutionsOpen(false), 80);
-  }
+  if (event.relatedTarget instanceof Node && solutionsWrapper.contains(event.relatedTarget)) return;
+  setSolutionsOpen(false);
 });
 solutionsTrigger?.addEventListener("keydown", (event) => {
   if (!(event instanceof KeyboardEvent) || event.key !== "ArrowDown") return;
@@ -307,20 +276,30 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("pointerdown", (event) => {
   if (
     !(event.target instanceof Node) ||
-    solutionsWrapper?.contains(event.target) ||
-    solutionsPanel?.contains(event.target)
+    solutionsWrapper?.contains(event.target)
   )
     return;
   setSolutionsOpen(false);
 });
+
+matchMedia("(max-width: 1199px)").addEventListener("change", (event) => {
+  if (event.matches) setSolutionsOpen(false);
+});
+
+const desktopLogin = navActions?.querySelector(".login");
+if (desktopLogin) {
+  const icon = document.createElement("i");
+  icon.className = "login-icon";
+  icon.setAttribute("aria-hidden", "true");
+  desktopLogin.append(icon);
+}
 
 const updateSolutionLanguage = () => {
   const locale = getLocale();
   document.querySelectorAll("[data-solutions-label]").forEach((node) => {
     node.textContent = locale === "ms" ? "Solusi" : "Solutions";
   });
-  const desktopLinks = document.querySelector("[data-solutions-links]");
-  if (desktopLinks) desktopLinks.innerHTML = createSolutionLinks(locale);
+  if (solutionsPanel) solutionsPanel.innerHTML = createSolutionsPanel(locale);
 
   if (mobileMenuControls) {
     mobileMenuControls.innerHTML = createMobileNavigation(locale);

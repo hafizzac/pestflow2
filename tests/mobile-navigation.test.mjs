@@ -65,7 +65,7 @@ test("submenu rows expose expanded state and labelled panel relationships", asyn
   assert.match(controls, /aria-expanded=["']false["']/);
   assert.match(controls, /aria-controls=["']mobile-panel-/);
   assert.match(controls, /aria-labelledby=["']mobile-trigger-/);
-  assert.match(controls, /aria-label=["']Back to main menu["']/);
+  assert.match(controls, /aria-label="\$\{locale === "ms" \? "Kembali ke menu utama" : "Back to main menu"\}"/);
 });
 
 test("all Vite marketing pages load the shared mobile navigation controller", async () => {

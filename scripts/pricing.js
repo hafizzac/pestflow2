@@ -1,21 +1,14 @@
+import "./market.js";
+import { pricingEndpoint } from "./market-data.js";
 import {
-  PRICING_ENDPOINT,
   normalizePricingPayload,
   resolvePlanPrice,
 } from "./pricing-data.js";
 
-const formatPrice = (amount) =>
-  new Intl.NumberFormat("en-MY", {
-    style: "currency",
-    currency: "MYR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(amount);
-
-const formatLimit = (value) => {
-  if (value === "Unlimited") return value;
-  return new Intl.NumberFormat("en-MY").format(value);
-};
+const current = () => window.PestFlowMarket?.get() || { currency: 'USD', language: 'en' };
+const tr = (en, ms) => current().language === 'ms' ? ms : en;
+const formatPrice = amount => `${current().currency} ` + new Intl.NumberFormat(current().language === 'ms' ? 'ms-MY' : 'en', {minimumFractionDigits: 0, maximumFractionDigits: 2}).format(amount);
+const formatLimit = value => value === 'Unlimited' ? tr('Unlimited', 'Tanpa had') : new Intl.NumberFormat(current().language === 'ms' ? 'ms-MY' : 'en').format(value);
 
 const pricingTranslations = {
   ms: {
@@ -82,22 +75,22 @@ const renderPricing = (root, tiers, billing) => {
     const resolved = resolvePlanPrice(tier, billing);
 
     if (price) price.textContent = formatPrice(resolved.amount);
-    if (cadence) cadence.textContent = yearly ? "/ year" : "/ month";
+    if (cadence) cadence.textContent = yearly ? tr("/ year", "/ tahun") : tr("/ month", "/ bulan");
     if (savings) {
       savings.textContent = resolved.promoPercent
         ? `${resolved.promoLabel || "Current offer"} · ${resolved.promoPercent}% off`
         : yearly
-          ? `Save ${tier.yearly_savings_pct}% vs monthly`
-          : "Billed monthly";
+          ? `${tr("Save", "Jimat")} ${Math.round((1 - resolved.amount / resolvePlanPrice(tier, "monthly").amount / 12) * 100)}% ${tr("vs monthly", "berbanding bulanan")}`
+          : tr("Billed monthly", "Dibilkan bulanan");
     }
     if (limits) {
       const branchCount = tier.limits.max_branches;
       const branchLabel = branchCount === 1 ? "branch" : "branches";
       limits.innerHTML = `
-        <li>${formatLimit(tier.limits.max_technicians)} technicians</li>
-        <li>${formatLimit(tier.limits.max_staff)} office staff</li>
-        <li>${formatLimit(branchCount)} ${branchLabel}</li>
-        <li>${formatLimit(tier.limits.max_orders_pm)} jobs / month</li>
+        <li>${formatLimit(tier.limits.max_technicians)} ${tr("technicians", "juruteknik")}</li>
+        <li>${formatLimit(tier.limits.max_staff)} ${tr("office staff", "staf pejabat")}</li>
+        <li>${formatLimit(branchCount)} ${tr(branchLabel,"cawangan")}</li>
+        <li>${formatLimit(tier.limits.max_orders_pm)} ${tr("jobs / month", "kerja / bulan")}</li>
       `;
     }
   }
@@ -114,7 +107,7 @@ const renderPreview = (root, tiers) => {
     if (limits) {
       const techs = formatLimit(tier.limits.max_technicians);
       const branches = formatLimit(tier.limits.max_branches);
-      limits.textContent = `${techs} technicians · ${branches} ${tier.limits.max_branches === 1 ? "branch" : "branches"}`;
+      limits.textContent = `${techs} ${tr("technicians", "juruteknik")} · ${branches} ${tr(tier.limits.max_branches === 1 ? "branch" : "branches", "cawangan")}`;
     }
   }
 };
@@ -124,10 +117,7 @@ const previewRoot = document.querySelector("[data-pricing-preview]");
 let tiers = [];
 let billing = "monthly";
 
-const statusText = () =>
-  document.documentElement.dataset.locale === "ms"
-    ? "Harga MYR semasa dimuatkan terus daripada tetapan pelan PestFlow."
-    : "Current MYR pricing loaded live from PestFlow plan settings.";
+const statusText = () => tr(`Current ${current().currency} pricing loaded from PestFlow plan settings.`, `Harga ${current().currency} semasa dimuatkan daripada tetapan pelan PestFlow.`);
 
 if (pricingRoot instanceof HTMLElement || previewRoot instanceof HTMLElement) {
   const billingButtons = pricingRoot
@@ -143,6 +133,12 @@ if (pricingRoot instanceof HTMLElement || previewRoot instanceof HTMLElement) {
       button.setAttribute("aria-pressed", String(active));
       button.classList.toggle("active", active);
     });
+    for (const link of pricingRoot?.querySelectorAll("[data-buy-plan]") || []) {
+      if (!(link instanceof HTMLAnchorElement)) continue;
+      const url = new URL(link.href);
+      url.searchParams.set("billing", billing);
+      link.href = url.href;
+    }
     if (pricingRoot) renderPricing(pricingRoot, tiers, billing);
   };
 
@@ -150,54 +146,46 @@ if (pricingRoot instanceof HTMLElement || previewRoot instanceof HTMLElement) {
     button.addEventListener("click", () => setBilling(button.dataset.billing)),
   );
 
-  addEventListener("pestflow:locale", () => {
-    renderComparison(document, tiers);
-    document
-      .querySelectorAll("[data-pricing-status], [data-preview-status]")
-      .forEach((status) => {
-        status.textContent = statusText();
-      });
-  });
-
-  fetch(PRICING_ENDPOINT, {
-    headers: { Accept: "application/json" },
-    mode: "cors",
-  })
-    .then((response) => {
-      if (!response.ok)
-        throw new Error(`Pricing request failed: ${response.status}`);
-      return response.json();
-    })
-    .then(normalizePricingPayload)
-    .then((pricing) => {
-      tiers = pricing.tiers;
-      if (tiers.length !== 3) throw new Error("Expected three current plans");
-      if (pricingRoot) {
-        renderPricing(pricingRoot, tiers, billing);
-        renderComparison(document, tiers);
-        pricingRoot.removeAttribute("aria-busy");
-      }
-      if (previewRoot) {
-        renderPreview(previewRoot, tiers);
-        previewRoot.removeAttribute("aria-busy");
-      }
-      document
-        .querySelectorAll("[data-pricing-status], [data-preview-status]")
-        .forEach((status) => {
-          status.textContent = statusText();
-        });
-    })
-    .catch(() => {
-      document
-        .querySelectorAll("[data-pricing-status], [data-preview-status]")
-        .forEach((status) => {
-          status.textContent =
-            "Live pricing is temporarily unavailable. Contact sales for current plan details.";
-        });
-      for (const root of [pricingRoot, previewRoot]) {
-        if (!root) continue;
-        root.removeAttribute("aria-busy");
-        root.classList.add("pricing-unavailable");
-      }
-    });
+  const render = () => {
+    if (pricingRoot) { renderPricing(pricingRoot, tiers, billing); renderComparison(document, tiers); }
+    if (previewRoot) renderPreview(previewRoot, tiers);
+  };
+  let requestVersion = 0;
+  let ready = false;
+  const statuses = message => document.querySelectorAll('[data-pricing-status], [data-preview-status]').forEach(el => el.textContent = message);
+  const lock = busy => {
+    for (const root of [pricingRoot, previewRoot]) if (root) root.setAttribute('aria-busy', String(busy));
+    for (const link of document.querySelectorAll('[data-buy-plan]')) link.setAttribute('aria-disabled', String(busy || !ready));
+  };
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-buy-plan]') && !ready) event.preventDefault();
+  }, true);
+  const load = async () => {
+    const version = ++requestVersion;
+    ready = false; tiers = []; lock(true);
+    document.querySelectorAll('[data-plan-price], [data-preview-price]').forEach(el => el.textContent = '—');
+    statuses(tr('Loading current prices…', 'Memuatkan harga semasa…'));
+    await window.PestFlowMarket?.ready;
+    if (version !== requestVersion) return;
+    const currency = current().currency;
+    statuses(tr(`Loading current ${currency} prices…`, `Memuatkan harga ${currency} semasa…`));
+    try {
+      const response = await fetch(pricingEndpoint(currency), { headers: { Accept: 'application/json' }, mode: 'cors' });
+      if (!response.ok) throw new Error('Pricing request failed');
+      const pricing = normalizePricingPayload(await response.json(), currency);
+      if (version !== requestVersion) return;
+      if (pricing.tiers.length !== 3 || !['starter','professional','enterprise'].every(key => pricing.tiers.some(tier => tier.key === key))) throw new Error('Invalid plan list');
+      for (const tier of pricing.tiers) for (const cycle of ['monthly','yearly']) resolvePlanPrice(tier, cycle);
+      tiers = pricing.tiers; ready = true;
+      for (const root of [pricingRoot,previewRoot]) root?.classList.remove('pricing-unavailable');
+      render(); setBilling(billing); statuses(statusText());
+    } catch {
+      if (version !== requestVersion) return;
+      statuses(tr('Current prices are unavailable. Please retry or contact sales before buying.', 'Harga semasa tidak tersedia. Cuba semula atau hubungi jualan sebelum membeli.'));
+      for (const root of [pricingRoot,previewRoot]) root?.classList.add('pricing-unavailable');
+    } finally { if (version === requestVersion) lock(false); }
+  };
+  addEventListener('pestflow:locale', () => { if (ready) { render(); statuses(statusText()); } });
+  addEventListener('pestflow:market', load);
+  Promise.resolve(window.PestFlowMarket?.ready).then(load);
 }

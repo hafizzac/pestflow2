@@ -1,11 +1,12 @@
-export const PRICING_ENDPOINT =
-  "https://api.pestflow.my/api/v1/subscription/tiers?currency=MYR";
+import { CURRENCIES } from "./market-data.js";
+export const PRICING_ENDPOINT = "https://api.pestflow.my/api/v1/subscription/tiers";
 
-export const normalizePricingPayload = (payload) => {
+export const normalizePricingPayload = (payload, expectedCurrency = "MYR") => {
   if (
     payload?.success !== true ||
     !payload.data ||
-    payload.data.currency !== "MYR" ||
+    !CURRENCIES.includes(payload.data.currency) ||
+    payload.data.currency !== expectedCurrency ||
     !Array.isArray(payload.data.tiers)
   ) {
     throw new Error("Pricing response is not the live pricing API envelope");
@@ -13,7 +14,7 @@ export const normalizePricingPayload = (payload) => {
 
   return {
     currency: payload.data.currency,
-    currencySymbol: payload.data.currency_symbol || "RM",
+    currencySymbol: payload.data.currency_symbol || ({ MYR: "RM", SGD: "S$", USD: "$" }[payload.data.currency]),
     tiers: payload.data.tiers,
   };
 };

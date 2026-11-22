@@ -49,22 +49,19 @@ test("every indexable marketing route has complete self-referencing metadata", a
   for (const [path, route] of routes) {
     const html = await read(path);
     const pageHead = head(html);
-    const title = pageHead.match(/<title>([^<]+)<\/title>/i)?.[1];
+    const title = decodeHtmlAttribute(pageHead.match(/<title>([^<]+)<\/title>/i)?.[1] ?? "");
     const description = metaContent(html, "name", "description");
     const canonical = absolute(route);
 
     assert.ok(title, `${path}: title is required`);
     assert.ok(description, `${path}: description is required`);
-    assert.match(
-      pageHead,
-      new RegExp(`<link\\b[^>]*rel=["']canonical["'][^>]*href=["']${escapeRegExp(canonical)}["']`),
-      `${path}: self-canonical is required`,
-    );
+    const canonicalTag = [...pageHead.matchAll(/<link\b[^>]*>/gi)].map(m => m[0]).find(t => tagAttribute(t, "rel") === "canonical");
+    assert.equal(tagAttribute(canonicalTag ?? "", "href"), canonical, `${path}: self-canonical`);
     assert.equal(metaContent(html, "property", "og:type"), "website", `${path}: og:type`);
     assert.equal(metaContent(html, "property", "og:title"), title, `${path}: og:title`);
     assert.equal(metaContent(html, "property", "og:description"), description, `${path}: og:description`);
     assert.equal(metaContent(html, "property", "og:url"), canonical, `${path}: og:url`);
-    assert.equal(metaContent(html, "property", "og:image"), "https://pestflow.my/og.webp", `${path}: og:image`);
+    assert.match(metaContent(html, "property", "og:image"), /^https:\/\/pestflow\.my\/og\/global-20261116\/[^/]+\.png$/, `${path}: unique versioned preview`);
     assert.equal(metaContent(html, "name", "twitter:card"), "summary_large_image", `${path}: twitter card`);
   }
 });
@@ -105,6 +102,10 @@ test("robots and sitemap publish only preferred indexable URLs", async () => {
 
   const expectedRoutes = [
     ...routes.values(),
+    "/pest-control-software/",
+    "/ms/perisian-kawalan-makhluk-perosak/",
+    "/blog/pest-control-software-guide/",
+    "/blog/pest-control-service-report-checklist/",
     "/blog/cara-pilih-perisian-kawalan-makhluk-perosak/",
     "/blog/panduan-e-invois-lhdn-syarikat-pest-control/",
     "/blog/penjadualan-teknikal-dan-gps-kawalan-perosak/",
@@ -112,7 +113,7 @@ test("robots and sitemap publish only preferred indexable URLs", async () => {
   ];
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.deepEqual(locations.sort(), expectedRoutes.map(absolute).sort());
-  assert.doesNotMatch(sitemap, /https:\/\/pestflow\.my\/pest-control-software\//);
+
 });
 
 test("commercial pages provide contextual next steps inside main content", async () => {
