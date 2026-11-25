@@ -407,6 +407,4 @@ html[data-theme="dark"] .hero { background: radial-gradient(circle at 50% 15%, r
 .home-hero[data-animation-paused] .feral-columns span { animation-play-state: paused; }
 
 /* Independent visitor market, currency and language preferences. */
-.market-preferences{display:flex;align-items:end;flex-wrap:wrap;gap:16px;max-width:1180px;margin:24px auto;padding:20px 24px;border:1px solid #bcc9c0;border-radius:16px;background:var(--surface,#f3f7f4);color:var(--text,#153c31)}
-.market-preferences label{display:flex;flex-direction:column;gap:6px;flex:1;min-width:145px;font-size:13px;font-weight:600}.market-preferences select{min-height:44px;width:100%;padding:10px 12px;border:1px solid #81998b;border-radius:8px;background:var(--surface,#fff);color:inherit;font:inherit}.market-preferences small{flex-basis:100%;font-size:12px;line-height:1.6}.pricing-market-preferences{margin:0 0 24px}.market-preferences select:focus-visible{outline:3px solid #58b992;outline-offset:3px}[data-buy-plan][aria-disabled="true"]{opacity:.5;cursor:wait}
-@media(max-width:600px){.market-preferences{margin:20px 16px;padding:16px;gap:12px}.pricing-market-preferences{margin:0 0 24px}.market-preferences label{min-width:100%;}}
+[data-buy-plan][aria-disabled="true"]{opacity:.5;cursor:wait}

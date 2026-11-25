@@ -149,3 +149,37 @@ test("commercial pages provide contextual next steps inside main content", async
     }
   }
 });
+
+test("Malay landing and under-indexed guides receive contextual discovery links", async () => {
+  const ms = "/ms/perisian-kawalan-makhluk-perosak/";
+  const guide = "/blog/pest-control-software-guide/";
+  const checklist = "/blog/pest-control-service-report-checklist/";
+  const requirements = [
+    ["blog/cara-pilih-perisian-kawalan-makhluk-perosak/index.html", [ms]],
+    ["blog/panduan-e-invois-lhdn-syarikat-pest-control/index.html", [ms]],
+    ["blog/penjadualan-teknikal-dan-gps-kawalan-perosak/index.html", [ms]],
+    ["blog/sst-untuk-syarikat-kawalan-makhluk-perosak/index.html", [ms]],
+    ["ms/perisian-kawalan-makhluk-perosak/index.html", [
+      "/pest-control-software-malaysia/",
+      "/blog/cara-pilih-perisian-kawalan-makhluk-perosak/",
+      "/blog/penjadualan-teknikal-dan-gps-kawalan-perosak/",
+      "/blog/panduan-e-invois-lhdn-syarikat-pest-control/",
+      "/blog/sst-untuk-syarikat-kawalan-makhluk-perosak/",
+    ]],
+    ["pest-control-software-malaysia/index.html", [ms, guide, checklist]],
+    ["pest-control-software/index.html", [guide]],
+    ["pest-control-software-small-business/index.html", [guide]],
+    ["product/index.html", [guide]],
+    ["pest-control-technician-app/index.html", [checklist]],
+    ["commercial-pest-control-software/index.html", [checklist]],
+    [guide.slice(1) + "index.html", [checklist]],
+    [checklist.slice(1) + "index.html", [guide]],
+  ];
+
+  for (const [path, targets] of requirements) {
+    const content = main(await read(path));
+    for (const target of targets) {
+      assert.match(content, new RegExp(`href=["']${escapeRegExp(target)}["']`), `${path}: missing main-content link to ${target}`);
+    }
+  }
+});
