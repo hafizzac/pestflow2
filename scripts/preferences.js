@@ -731,23 +731,13 @@ const setTheme = (theme) => {
   localStorage.setItem("pestflow-theme", normalized);
   const locale = document.documentElement.dataset.locale || "en";
   document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-    const label = button.querySelector("[data-theme-label]") || button;
-    label.textContent =
+    const label =
       locale === "ms"
-        ? normalized === "dark"
-          ? "Cerah"
-          : "Gelap"
-        : normalized === "dark"
-          ? "Light"
-          : "Dark";
+        ? normalized === "dark" ? "Guna tema cerah" : "Guna tema gelap"
+        : normalized === "dark" ? "Use light theme" : "Use dark theme";
     button.setAttribute("aria-pressed", String(normalized === "dark"));
-    button.classList.remove("is-pulling");
-    requestAnimationFrame(() => button.classList.add("is-pulling"));
-    setTimeout(() => button.classList.remove("is-pulling"), 360);
-    button.setAttribute(
-      "aria-label",
-      normalized === "dark" ? "Use light theme" : "Use dark theme",
-    );
+    button.setAttribute("aria-label", label);
+    button.title = label;
   });
 };
 
@@ -756,7 +746,13 @@ const preferredTheme = matchMedia("(prefers-color-scheme: dark)").matches
   ? "dark"
   : "light";
 setTheme(savedTheme || preferredTheme);
-setLocale(localStorage.getItem("pestflow-locale") || "en");
+// First visit: follow the browser's preferred language (ms-* → BM). Not by country: many
+// Malaysian buyers browse in English, and crawlers must keep receiving English.
+const browserLocale = () => {
+  const preferred = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+  return /^ms\b/i.test(preferred) ? "ms" : "en";
+};
+setLocale(localStorage.getItem("pestflow-locale") || browserLocale());
 
 Object.assign(window, {
   PestFlowPreferences: {
